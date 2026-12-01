@@ -96,6 +96,12 @@ class TorchTitanBackend:
             None,
         )
 
+        flex_inductor_options = self._get_nested(
+            self._get_nested(torchtitan_cfg, "flex_attention", None),
+            "inductor_options",
+            None,
+        )
+
         if not config_name:
             raise ValueError(
                 "Torchtitan config_name is required. Set torchtitan.config_name or pass it explicitly."
@@ -113,6 +119,7 @@ class TorchTitanBackend:
             "hf_assets_path": hf_assets_path,
             "dataset_path": dataset_path,
             "attention_backend": attention_backend,
+            "flex_inductor_options": flex_inductor_options,
         }
 
     def _add_torchtitan_to_path(self, root: str | os.PathLike[str] | None) -> None:
@@ -276,11 +283,61 @@ class TorchTitanBackend:
             flush=True,
         )
     
+    @staticmethod
+    def _apply_flex_inductor_options(options: Any) -> None:
+        """Override the torch.compile options TorchTitan uses for flex_attention.
+
+        TorchTitan hard-codes ``max_autotune=True`` and
+        ``coordinate_descent_tuning=True`` on ``FlexAttention`` as a class
+        attribute, so they cannot be set from its CLI and they take precedence
+        over TORCHINDUCTOR_* environment variables. With autotuning on, each
+        rank benchmarks kernels during its first forward/backward and calls
+        ``torch.cuda.synchronize()`` between benchmarks. That device-wide sync
+        waits on in-flight RCCL collectives (TP all-reduce, FSDP all-gather,
+        PP send/recv); ranks reach it at different times, which intermittently
+        deadlocks a client until the 600s watchdog aborts it.
+
+        ``FlexAttention.forward`` looks up ``FlexAttention._compiled_flex_attn``
+        at call time, so rebinding it here (before the first train step) takes
+        effect without modifying TorchTitan.
+        """
+        if not options:
+            return
+
+        try:
+            from omegaconf import OmegaConf
+
+            if OmegaConf.is_config(options):
+                options = OmegaConf.to_container(options, resolve=True)
+        except ImportError:
+            pass
+
+        from torch.nn.attention.flex_attention import flex_attention
+        from torchtitan.models.common.attention import FlexAttention
+
+        merged = dict(FlexAttention.inductor_configs)
+        merged.update({str(key): value for key, value in dict(options).items()})
+
+        FlexAttention.inductor_configs = merged
+        FlexAttention._compiled_flex_attn = torch.compile(
+            flex_attention,
+            options=merged,
+        )
+
+        print(
+            "[TorchTitanBackend] FlexAttention inductor options overridden: "
+            f"{merged}",
+            flush=True,
+        )
+
     def setup(self) -> Any:
         if self._trainer is not None:
             return self._trainer
 
         config, output_dir = self._build_torchtitan_config()
+        self._apply_flex_inductor_options(
+            self._resolve_config().get("flex_inductor_options")
+        )
 
         try:
             from torchtitan.trainer import Trainer
