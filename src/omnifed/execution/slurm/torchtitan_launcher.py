@@ -95,6 +95,7 @@ class TorchTitanSlurmLauncher:
                 'echo "[worker] hostname=$(hostname) HIP_VISIBLE_DEVICES=${HIP_VISIBLE_DEVICES:-<unset>}"; '
                 'echo "HF_HOME=$HF_HOME"; '
                 'echo "HF_DATASETS_CACHE=$HF_DATASETS_CACHE"; '
+                'echo "[worker] GPU_MAX_HW_QUEUES=${GPU_MAX_HW_QUEUES:-<unset>}"; '   # add this line
                 'exec env XALT_EXECUTABLE_TRACKING=no "$PYEXE" -u -m src.omnifed.execution.slurm.torchtitan_worker --cfg-json "$CFG_JSON"'
                 # 'exec "$PYEXE" -u -m src.omnifed.execution.slurm.torchtitan_worker --cfg-json "$CFG_JSON"'
                 # 'echo "[worker] OMNIFED_PROFILE_TORCH_COMM=${OMNIFED_PROFILE_TORCH_COMM:-<unset>}"; '
