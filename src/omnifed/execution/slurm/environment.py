@@ -4,8 +4,8 @@ from __future__ import annotations
 def build_frontier_setup_lines(tarball: str) -> list[str]:
     return [
         "module load PrgEnv-gnu/8.6.0",
-        "module load rocm/6.4.1",
-        "module load rccl-net-plugin",
+        "module load rocm/7.2.0",
+        "module load rccl-net-plugin/1.0",
         "module load craype-accel-amd-gfx90a",
         "module unload xalt",
         "export XALT_EXECUTABLE_TRACKING=no",
@@ -13,8 +13,8 @@ def build_frontier_setup_lines(tarball: str) -> list[str]:
         "export TORCH_NCCL_TRACE_BUFFER_SIZE=20000",
         "export TORCH_NCCL_DUMP_ON_TIMEOUT=1",
         "export TORCH_NCCL_DESYNC_DEBUG=1",
-        # "export NCCL_DEBUG=INFO",
-        # "export NCCL_DEBUG_SUBSYS=INIT,NET",
+        "export NCCL_DEBUG=INFO",
+        "export NCCL_DEBUG_SUBSYS=INIT,NET",
         "",
         (
             'if [ -z "${OMNIFED_DATA_DIR:-}" ]; then '
