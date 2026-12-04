@@ -38,16 +38,17 @@ overwrite: false
 torchtitan:
   module: llama3
   config_name: llama3_8b
-  attention_backend: flex
+  # attention_backend: flex
+  attention_backend: null
   # Overrides TorchTitan's hard-coded torch.compile options for flex_attention
   # (FlexAttention.inductor_configs). Per-rank kernel autotuning during the first
   # step calls torch.cuda.synchronize() while RCCL collectives are in flight and
   # intermittently deadlocks a client. Disable it for multi-node runs.
-  flex_attention:
-    inductor_options:
-      max_autotune: false
-      coordinate_descent_tuning: false
-  root: ${oc.env:TORCHTITAN_ROOT}
+  # flex_attention:
+  #   inductor_options:
+  #     max_autotune: false
+  #     coordinate_descent_tuning: false
+  root: ${oc.env:TORCHTITAN_ROOT,null}
   hf_assets_path: ${oc.env:TORCHTITAN_HF_ASSETS}
   dataset_path: ${oc.env:TORCHTITAN_DATASET}
   output_dir: ${oc.env:OMNIFED_TORCHTITAN_SCRATCH}/runtime
@@ -88,7 +89,7 @@ hydra:
       # from different process groups can be queued behind each other; a kernel
       # spinning on one peer then blocks the kernel that peer needs -> the
       # intermittent first-step hang. Give each stream its own hardware queue.
-      GPU_MAX_HW_QUEUES: "16"
+      # GPU_MAX_HW_QUEUES: "16"
       # Write the PyTorch flight-recorder dump to Lustre (default /tmp is lost
       # when the job ends) so the next hang, if any, can be analysed.
       TORCH_NCCL_DEBUG_INFO_TEMP_FILE: ${oc.env:OMNIFED_TORCHTITAN_SCRATCH}/nccl_trace_rank_
