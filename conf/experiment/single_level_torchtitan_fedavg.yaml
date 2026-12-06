@@ -57,6 +57,8 @@ torchtitan:
     training.steps: 6
     training.seq_len: 1024
     training.local_batch_size: 2
+    # TorchTitan >= 0.3.0 enables CUDA graphs by default; they are not supported with PP.
+    training.disable_cuda_graphs: true
     checkpoint.enable: true
     checkpoint.last_save_model_only: true
     # 4 nodes × 8 GPUs = 32 ranks (same mesh).
