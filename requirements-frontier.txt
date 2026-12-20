@@ -109,7 +109,7 @@ torchaudio==2.11.0+rocm7.2
 torchdata==0.11.0
 torchmetrics==1.8.2
 # Editable install with no version control (torchtitan==0.2.2)
-torchtitan @ git+https://github.com/pytorch/torchtitan@
+torchtitan @ git+https://github.com/pytorch/torchtitan@1ab5a728e6fa9e670ad83e2235bbfdba863662d4
 torchvision==0.28.0+rocm7.2
 tqdm==4.68.3
 transformers==5.16.0
