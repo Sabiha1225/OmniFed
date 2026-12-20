@@ -91,11 +91,17 @@ class TorchTitanSlurmLauncher:
                 # f'export HF_HOME="{checkpoint_root}/hf_cache"; '
                 'export HF_DATASETS_CACHE="${HF_HOME}/datasets"; '
                 'export TRANSFORMERS_CACHE="${HF_HOME}/transformers"; '
+                'OMNIFED_CACHE_TAG="${OMNIFED_ROLE:-worker}${CLIENT_ID:+_${CLIENT_ID}}"; '
+                'export TRITON_CACHE_DIR="/lustre/orion/gen150/scratch/${USER}/triton_cache/${SLURM_JOB_ID}/${OMNIFED_CACHE_TAG}/rank_${SLURM_PROCID}"; '
+                'export TORCHINDUCTOR_CACHE_DIR="/lustre/orion/gen150/scratch/${USER}/inductor_cache/${SLURM_JOB_ID}/${OMNIFED_CACHE_TAG}/rank_${SLURM_PROCID}"; '
+                'mkdir -p "$TRITON_CACHE_DIR" "$TORCHINDUCTOR_CACHE_DIR"; '
+                'echo "[worker] TRITON_CACHE_DIR=$TRITON_CACHE_DIR"; '
+                'echo "[worker] TORCHINDUCTOR_CACHE_DIR=$TORCHINDUCTOR_CACHE_DIR"; '
                 'mkdir -p "$HF_DATASETS_CACHE" "$TRANSFORMERS_CACHE"; '
                 'echo "[worker] hostname=$(hostname) HIP_VISIBLE_DEVICES=${HIP_VISIBLE_DEVICES:-<unset>}"; '
                 'echo "HF_HOME=$HF_HOME"; '
                 'echo "HF_DATASETS_CACHE=$HF_DATASETS_CACHE"; '
-                'echo "[worker] GPU_MAX_HW_QUEUES=${GPU_MAX_HW_QUEUES:-<unset>}"; '   # add this line
+                # 'echo "[worker] GPU_MAX_HW_QUEUES=${GPU_MAX_HW_QUEUES:-<unset>}"; '   # add this line
                 'exec env XALT_EXECUTABLE_TRACKING=no "$PYEXE" -u -m src.omnifed.execution.slurm.torchtitan_worker --cfg-json "$CFG_JSON"'
                 # 'exec "$PYEXE" -u -m src.omnifed.execution.slurm.torchtitan_worker --cfg-json "$CFG_JSON"'
                 # 'echo "[worker] OMNIFED_PROFILE_TORCH_COMM=${OMNIFED_PROFILE_TORCH_COMM:-<unset>}"; '

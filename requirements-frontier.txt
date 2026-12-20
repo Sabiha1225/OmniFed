@@ -1,6 +1,6 @@
 # /lustre/orion/gen150/proj-shared/shared_titan/omnifed_env
 # /lustre/orion/gen150/proj-shared/shared_titan/omnifed_env.tar.gz
---extra-index-url https://download.pytorch.org/whl/rocm7.1
+--extra-index-url https://download.pytorch.org/whl/rocm7.2
 absl-py==2.4.0
 aiohappyeyeballs==2.6.2
 aiohttp==3.14.1
@@ -100,18 +100,17 @@ six==1.17.0
 smart_open==8.0.0
 smmap==5.0.3
 soupsieve==2.8.4
-spmd_types==0.2.1
 sympy==1.14.0
 tensorboard==2.20.0
 tensorboard-data-server==0.7.2
 tokenizers==0.23.1
-torch==2.10.0+rocm7.1
-torchaudio==2.10.0+rocm7.1
+torch==2.13.0+rocm7.2
+torchaudio==2.11.0+rocm7.2
 torchdata==0.11.0
 torchmetrics==1.8.2
 # Editable install with no version control (torchtitan==0.2.2)
--e ./third_party/torchtitan
-torchvision==0.25.0+rocm7.1
+torchtitan @ git+https://github.com/pytorch/torchtitan@
+torchvision==0.28.0+rocm7.2
 tqdm==4.68.3
 transformers==5.16.0
 typeguard==4.5.2
