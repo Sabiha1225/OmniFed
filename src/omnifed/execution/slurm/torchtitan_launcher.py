@@ -92,8 +92,10 @@ class TorchTitanSlurmLauncher:
                 'export HF_DATASETS_CACHE="${HF_HOME}/datasets"; '
                 'export TRANSFORMERS_CACHE="${HF_HOME}/transformers"; '
                 'OMNIFED_CACHE_TAG="${OMNIFED_ROLE:-worker}${CLIENT_ID:+_${CLIENT_ID}}"; '
-                'export TRITON_CACHE_DIR="/lustre/orion/gen150/scratch/${USER}/triton_cache/${SLURM_JOB_ID}/${OMNIFED_CACHE_TAG}/rank_${SLURM_PROCID}"; '
-                'export TORCHINDUCTOR_CACHE_DIR="/lustre/orion/gen150/scratch/${USER}/inductor_cache/${SLURM_JOB_ID}/${OMNIFED_CACHE_TAG}/rank_${SLURM_PROCID}"; '
+                'OMNIFED_JOB_DIR="${CHECKPOINT_ROOT:-${CLIENT_CHECKPOINT_ROOT%/*}}"; '
+                'export TRITON_CACHE_DIR="${OMNIFED_JOB_DIR}/cache/triton/${OMNIFED_CACHE_TAG}/rank_${SLURM_PROCID}"; '
+                'export TORCHINDUCTOR_CACHE_DIR="${OMNIFED_JOB_DIR}/cache/inductor/${OMNIFED_CACHE_TAG}/rank_${SLURM_PROCID}"; '
+                'export TORCH_NCCL_DEBUG_INFO_TEMP_FILE="${OMNIFED_JOB_DIR}/debug/nccl_trace_${OMNIFED_CACHE_TAG}_rank_"; '
                 'mkdir -p "$TRITON_CACHE_DIR" "$TORCHINDUCTOR_CACHE_DIR"; '
                 'echo "[worker] TRITON_CACHE_DIR=$TRITON_CACHE_DIR"; '
                 'echo "[worker] TORCHINDUCTOR_CACHE_DIR=$TORCHINDUCTOR_CACHE_DIR"; '
@@ -206,7 +208,7 @@ class TorchTitanSlurmLauncher:
         ]
 
         script_path = os.path.join(
-            sconf.work_dir, "omnifed_torchtitan_slurm.sh"
+            os.path.dirname(sconf.cfg_json_path), "omnifed_torchtitan_slurm.sh"
         )
 
         with open(script_path, "w") as file:

@@ -81,6 +81,8 @@ torchtitan:
 
 # Per-step torch.profiler around train_step. Off matches Sabiha's working run.
 hydra:
+  run:
+    dir: ${oc.env:OMNIFED_TORCHTITAN_SCRATCH}/outputs/${now:%Y-%m-%d_%H-%M-%S-%f}
   job:
     env_set:
       OMNIFED_PROFILE_TORCH_COMM: "0"
